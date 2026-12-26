@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Défis Zombie</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#151718"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Générateur de défis aléatoires pour le mode Zombies de Call of Duty Black Ops 7, Black Ops 6 et Cold War, avec calculateur de points et listes modifiables. Interface sombre, en français. Projet non officiel.">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#151718;--steel:#24282a;--ink:#e9e7df;--blood:#8e1f1f;--glow:#8dff6a;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,sans-serif}
+main{max-width:600px;margin:auto;padding:14px}h1,h2{font-family:'Black Ops One',Impact,sans-serif;font-weight:400;margin:8px 0}
+nav{display:flex;gap:4px}nav button{flex:1;padding:8px 2px;font-size:15px}
+button{font:600 17px Barlow,sans-serif;color:var(--ink);background:var(--steel);border:1px solid #555d60;border-radius:4px;padding:11px;cursor:pointer}
+button.on{border-color:var(--glow);color:var(--glow)}.go{width:100%;background:var(--blood);font-family:'Black Ops One',Impact,sans-serif;font-size:22px;margin:14px 0}
+label{display:flex;gap:10px;padding:5px 0}input[type=checkbox]{width:22px;height:22px;accent-color:#5bbf42}
+select,textarea,input[type=number]{width:100%;background:var(--steel);color:var(--ink);border:1px solid #555d60;padding:9px;font:inherit}
+dl{background:var(--steel);border-left:5px solid var(--glow);padding:12px 16px}dt{color:#a9b0ad;font-size:14px}dd{margin:0 0 8px;font-size:20px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+</style></head><body><main>
+<h1>Défis Zombie</h1><nav></nav><div id="view"></div>
+<p><small>Concept et règles conçus par Alban Viron et Amaury. Projet non officiel, sans affiliation avec Activision.</small></p>
+</main><script>
+const S='Ferme Vandorn, Sortie 115, Cosmodrome de Zarya, Mars, Ashwood, Nuked, Eidskallen Lighthouse, Tenshu';
+const R='Ashes of the Damned, Astra Malorum, Paradox Junction, Totenreich, Kowakujō, Rex Infernus';
+const BASE={
+std:R,surv:S,cur:R,curs:S,
+armes:`Fusils d'assaut: AK-27, DS20 Mirage, M15 Mod 0, Peacekeeper Mk1, MXR-17, AN-94, Maddox RFB, VX Compact, MK35 ISR, EGRT-17, X9 Maverick, Voyak KT-3, TR51 Para, FG42
+Mitraillettes: Razor 9mm, Kogot-7, Sturmwolf 45, Dravec 45, Carbon 57, Ryden 45K, VMP, MPC-25, RK-9, REV-46, VST, Gremlin, CBRS-3
+Fusils à pompe: SG-12, M10 Breacher, Akita, Echo 12
+Mitrailleuses: XM325, Sokol 545, MK.78
+Fusils tactiques: M34 Novaline, M8A1, Warden 308, Swordfish A1
+Fusils de précision: VS Recon, Shadow SK, XR-3 Ion, Strider 300, Hawker HX
+Pistolets: Coda 9, Jäger 45, 1911, Velox 5.7
+Lanceurs: A.R.C M1
+Corps à corps: Couteau`,
+tac:'Grenade paralysante, Stimulant, Grenade hallucinogène, Grenade intelligente, Grenade-leurre, Bombe singe, Kazimir LT53',
+let:'Grenade à fragmentation, Grenade à dispersion, Grenade collante, Cocktail Molotov, Mini tourelle, C4, Hache de combat',
+amel:'Croissance toxique, Lumière sombre, Aura de soins, Garde frénétique, Mine à énergie, Couverture éther, Souffle de glace, Tesla Storm, M. Peeks',
+gum:'Arrière-goût, Rabat-joie, Cachotteries, Cadeau temporel, Stock option, Partout sauf ici, Poudrière, Diffusion tactique, Accélérateur d’arsenal, Levée de boucliers, Rééquipement, Plus de bonus, Nouveau tour, Boîte morte, Qui tient les scores ?, Feu à volonté, Stratégie d’évacuation, Profits partagés, Rechargement explosif, Fontaine à soda, Partout sauf là, Manche en pause, À vos plaques, Regard vide, Force des murs, Gum surprise, Liquidation immolation, Groupe de soutien, Phoenix +, Chaos modifié, Tournée du patron, Les soldes du mur, Pouvoir en boîte, Carte cadeau, Accro aux atouts, Miracle !, Temps mort, Expérience de mort imminente, Manne céleste, Puissance cachée, Newton inversé, Indigestion, Rot-en-ciel, Marche des canards, Mort assourdissante, Festivités, Citrouilles sur pattes',
+mun:'Feux d’artifice, Putréfaction du cerveau, Explosion de napalm, Faille des ténèbres, Câble HS, Cryogénisation, Souffle fracassant, Light Mend',
+rel:"Lawyer’s Pen, Dragon Wings, Teddy Bear, Gong, Seed, Rocket, Power Switch, Wrestling Belt, Gramophone, Vril Sphere, Summoning Key, Dancing Arnie, Dragon, Blood Vials, Mangler Helmet, Agarthan Device, Civil Protector Head",
+max:'17',prix:'1, 7, 10, 15',gains:'1, 2, 3',enn_bo7:'Shock Mimic, Doppelghast\nZursa, Amalgam, Uber Klaus, Abomination',enn_bo6:'Mangler, Shock Mimic, Doppelghast\nAmalgam, Abomination',enn_cw:'Mimique, Mangler\nMegaton, Abomination, Krasny Soldat',
+bo6_std:'Terminus, Liberty Falls, Citadelle des Morts, The Tomb, Shattered Veil, Reckoning',
+bo6_armes:`Fusils d’assaut: XM4, AK-74, AMES 85, GPR 91, Model L, Goblin Mk2, AS VAL, Krig C, Cypher 091, Kilo 141, CR-56 AMAX, FFAR 1, ABR A1, Merrick 556
+Mitraillettes: C9, KSV, Tanto .22, PP-919, Jackal PDW, Kompakt 92, Saug, PPSh-41, LC10, Ladra
+Fusils à pompe: Marine SP, ASG-89, Maelstrom
+Mitrailleuses: PU-21, XMG, GPMG-7, Feng 82
+Fusils tactiques: SWAT 5.56, Tsarkov 7.62, AEK-973, DM-10, TR2
+Fusils de précision: LW3A1 Frostline, SVD, LR 7.62, AMR Mod 4, HDR
+Pistolets: 9mm PM, Grekhova, GS45, Stryder .22, Sirin 9mm
+Lanceurs: Cigma 2B, HE-1
+Corps à corps: Couteau, Batte de baseball, Perceuse, Couperet`,
+bo6_tac:'Grenade paralysante, Stimulant, Grenade-leurre, Bombe singe',
+bo6_let:'Grenade à fragmentation, Grenade à dispersion, Semtex, Cocktail Molotov, C4, Hache de combat',
+bo6_amel:'Lumière sombre, Couverture éther, Garde frénétique, Mine à énergie, Aura de soins, Tesla Storm, M. Peeks',
+bo6_gum:'Rabat-joie, Cachotteries, Cadeau temporel, Stock option, Partout sauf ici, Poudrière, Diffusion tactique, Accélérateur d’arsenal, Levée de boucliers, Nouveau tour, Boîte morte, Qui tient les scores ?, Feu à volonté, Stratégie d’évacuation, Profits partagés, Rechargement explosif, Fontaine à soda, Partout sauf là, Regard vide, Force des murs, Gum surprise, Liquidation immolation, Groupe de soutien, Phoenix +, Chaos modifié, Tournée du patron, Les soldes du mur, Pouvoir en boîte, Accro aux atouts, Miracle !, Temps mort, Expérience de mort imminente, Manne céleste, Puissance cachée',
+bo6_mun:'Cryogénisation, Explosion de napalm, Câble HS, Putréfaction du cerveau, Faille des ténèbres, Light Mend',
+cw_std:'Die Maschine, Firebase Z, Mauer der Toten, Forsaken',
+cw_armes:`Fusils d’assaut: XM4, AK-47, Krig 6, QBZ-83, FFAR 1, Groza, FARA 83, C58, EM2, Grav, Vargo 52
+Mitraillettes: MP5, Milano 821, AK-74u, KSP 45, Bullfrog, MAC-10, LC10, PPSh-41, OTs 9, TEC-9, UGR
+Fusils tactiques: Type 63, M16, AUG, DMR 14, CARV.2
+Mitrailleuses: Stoner 63, RPD, M60, MG 82
+Fusils de précision: Pelington 703, LW3 Tundra, M82, ZRG 20mm, Swiss K31
+Fusils à pompe: Hauer 77, Gallo SA12, Streetsweeper, .410 Ironhide
+Pistolets: 1911, Magnum, Diamatti, AMP63, Marshal
+Lanceurs: Cigma 2, RPG-7
+Spéciales: M79, R1 Shadowhunter`,
+cw_tac:'Grenade paralysante, Stimulant, Grenade-leurre, Bombe singe',
+cw_let:'Grenade à fragmentation, Semtex, C4, Cocktail Molotov, Hache de combat',
+cw_amel:'Souffle de glace, Mine à énergie, Couverture éther, Aura de soins, Anneaux de feu, Garde frénétique',
+cw_mun:'Cryogénisation, Explosion de napalm, Câble HS, Putréfaction du cerveau, Souffle fracassant'};
+const LAB={std:'Cartes Standard',surv:'Cartes Survie',cur:'Cartes Malédiction',curs:'Cartes Survie Malédiction',armes:'Armes (une ligne par catégorie)',tac:'Grenades tactiques',let:'Grenades mortelles',amel:'Améliorations de combat',gum:'Bubble Gums',mun:'Modes de munition',rel:'Reliques débloquées',max:'Nombre maximum de reliques',prix:'Prix : munition, Elemental Pop, rareté, Pack-a-Punch',gains:'Points : élite, mini-boss, rouge',enn_bo7:'Ennemis BO7 (ligne 1 : élites, ligne 2 : mini-boss)',enn_bo6:'Ennemis BO6 (ligne 1 : élites, ligne 2 : mini-boss)',enn_cw:'Ennemis Cold War (ligne 1 : élites, ligne 2 : mini-boss)'};
+const MODES={std:'Standard',surv:'Survie',cur:'Malédiction',curs:'Survie Malédiction'};
+const TIR={arme:'Arme',tac:'Grenade tactique',let:'Grenade mortelle',amel:'Amélioration de combat',gum:'5 Bubble Gums',mun:'Mode de munition',rel:'Reliques (modes Malédiction)'};
+const G={bo7:'Black Ops 7',bo6:'Black Ops 6',cw:'Cold War'},K=['std','armes','tac','let','amel','gum','mun'];
+for(const g of ['bo6','cw'])for(const k of K)if(BASE[g+'_'+k]!==undefined)LAB[g+'_'+k]=G[g]+' : '+(k=='std'?'Cartes':LAB[k]);
+let st={games:{bo7:1,bo6:1,cw:1},data:{...BASE},opt:{arme:1,tac:1,let:1,amel:1,gum:1,mun:0,rel:1},modes:{std:1,surv:1,cur:1,curs:1},defi:null,n:0,sp:0,dep:[]};
+try{const s=JSON.parse(localStorage.getItem('dz'));if(s)st={...st,...s,data:{...BASE,...s.data}}}catch(e){}
+const save=()=>{try{localStorage.setItem('dz',JSON.stringify(st))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const list=t=>String(t).split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const some=(a,n)=>{a=[...a];const o=[];while(o.length<n&&a.length)o.push(a.splice(rnd(a.length),1)[0]);return o};
+const FR=Object.fromEntries('Vandorn Farm=Ferme Vandorn|Exit 115=Sortie 115|Zarya Cosmodrome=Cosmodrome de Zarya|Stun Grenade=Grenade paralysante|Cymbal Monkey=Bombe singe|Frag Grenade=Grenade à fragmentation|Cluster Grenade=Grenade à dispersion|Sticky Grenade=Grenade collante|Molotov=Cocktail Molotov|Point Turret=Mini tourelle|Combat Axe=Hache de combat|Toxic Growth=Croissance toxique|Dark Flare=Lumière sombre|Healing Aura=Aura de soins|Frenzied Guard=Garde frénétique|Energy Mine=Mine à énergie|Aether Shroud=Couverture éther|Frost Blast=Souffle de glace|Mister Peeks=M. Peeks|Fire Works=Feux d’artifice|Brain Rot=Putréfaction du cerveau|Napalm Burst=Explosion de napalm|Shadow Rift=Faille des ténèbres|Dead Wire=Câble HS|Cryo Freeze=Cryogénisation|Shatter Blast=Souffle fracassant|Aftertaste=Arrière-goût|Kill Joy=Rabat-joie|Cache Back=Cachotteries|Temporal Gift=Cadeau temporel|Stock Option=Stock option|Anywhere But Here=Partout sauf ici|Power Keg=Poudrière|Requipment=Rééquipement|Hidden Power=Puissance cachée|Armor Gettin’=À vos plaques|Gift Card=Carte cadeau|Wall Power=Force des murs|Wonderbar!=Miracle !|Reign Drops=Manne céleste|Near Death Experience=Expérience de mort imminente|Time Out=Temps mort|Exit Strategy=Stratégie d’évacuation'.split('|').map(p=>p.split('=')));
+if(st.v!=2){for(const k in st.data)if(k!='armes'&&k!='max'&&!k.startsWith('enn'))st.data[k]=list(st.data[k]).map(x=>FR[x]||x).join(', ');
+if(st.data.tac=='Grenade paralysante, Bombe singe')st.data.tac=BASE.tac;if(list(st.data.gum).length==17)st.data.gum=BASE.gum;st.v=2;save()}
+const REGLES="<p>Règlement V1.0</p><p><b>Précisions validées :</b> la sacoche dorée vaut en Malédiction et en Survie Malédiction. Un tirage de reliques en donne au moins une.</p><p><b>Ajouts validés, en plus de la section 7 :</b> élite 1 point, mini-boss 2, élite ou mini-boss rouge 3, boss unique 0. Pack-a-Punch achetable 15 points le niveau. En mode normal, les points d’ennemis vont à toute l’équipe. En mode difficile, points individuels : les morts ne gagnent pas la manche, les points d’un ennemi sont partagés entre les participants, et le Pack-a-Punch (acheté ou gagné) attend les manches 15, 30 et 45.</p><h2>1. Principe et périmètre</h2>\n<p>Le hasard détermine les conditions du défi. Les joueurs doivent s’adapter, gérer leurs ressources et survivre le plus longtemps possible. Aucun résultat ne peut être modifié ou relancé volontairement. Tous les participants respectent les mêmes règles et font preuve de bonne foi.</p>\n<p>La première version de l’application concerne Black Ops 7. Black Ops 6, Cold War, Black Ops 4 et Black Ops III seront ajoutés ensuite. Les règles propres à un jeu ne doivent pas être appliquées à un autre lorsque ses mécaniques ne le permettent pas.</p>\n<h2>2. Tirage du jeu, du mode et de la carte</h2>\n<p>Le joueur sélectionne les jeux et contenus auxquels il a accès. Le tirage peut porter sur un jeu choisi ou sur plusieurs jeux cochés. Inclure les cartes officielles, remasterisées et DLC accessibles, sans mods ni altérations non officielles.</p>\n<ul>\n<li><p>Modes BO7 : Standard, Survival, Cursed (Malédiction), Cursed Survival (Survie Malédiction).</p></li>\n<li><p>Tirer une carte compatible avec le mode et les contenus disponibles. Le résultat est définitif.</p></li>\n<li><p>En Malédiction : indiquer les reliques débloquées, tirer leur nombre puis les reliques correspondantes sans doublon. Si le maximum est tiré, activer toutes les reliques disponibles.</p></li>\n</ul>\n<h2>3. Armes en Standard et Survival</h2>\n<p>Si le mode permet une classe personnalisée, tirer d’abord une catégorie puis une arme précise. Le règlement BO7 prévoit un dé à dix faces pour les dix catégories, corps à corps compris. Si le résultat dépasse le nombre d’armes de la catégorie, recommencer ce lancer interne. Les participants utilisent la même arme et, si possible, les mêmes accessoires.</p>\n<p>Exclure du tirage de classe les armes miracles, pistolets laser MK1/MK2 et armes spéciales non sélectionnables avant la partie.</p>\n<h2>4. Armes en mode Malédiction</h2>\n<p>Aucun tirage d’arme de départ : le joueur doit utiliser la première arme obtenue dans la boîte mystère. Si la boîte donne une clé d’amélioration ou une autre récompense qui n’est pas une arme, conserver l’arme de départ. Elle devient l’arme principale. Les achats muraux ne doivent pas servir à contourner cette règle.</p>\n<p>Ce principe s’applique également aux modes ne permettant pas de choisir librement une arme de départ.</p>\n<h2>5. Armes de corps à corps</h2>\n<p>Sur les jeux où elles sont sélectionnables et améliorables comme de véritables armes, notamment BO6 et BO7, elles peuvent être tirées comme arme principale. Dans ce cas, seule cette arme est autorisée comme arme principale. Si une poubelle ou un système de dépôt existe sur la carte, jeter l’arme inutilisée dès que possible.</p>\n<p>Si une arme à feu est imposée, le couteau est réservé aux urgences. Sur les anciens jeux où le couteau n’est pas une arme principale améliorable, il reste une arme de secours. Une utilisation ponctuelle pour sortir d’un piège est tolérée ; une stratégie régulière de compensation ne l’est pas.</p>\n<h2>6. Équipements et consommables</h2>\n<ul>\n<li><p>Tirer une grenade tactique, une grenade mortelle et une amélioration de combat lorsque le mode le permet.</p></li>\n<li><p>Tirer cinq Bubble Gums disponibles, sans doublon.</p></li>\n<li><p>Mode de munition : tirage facultatif, uniquement si la case correspondante est cochée. Son obtention reste soumise au coût de progression.</p></li>\n<li><p>Les grenades tactiques et mortelles sont autorisées sans limite quantitative particulière. Leur coût en matériaux fait partie de la gestion des ressources.</p></li>\n<li><p>Les killstreaks sont interdits.</p></li>\n</ul>\n<h2>7. Progression par manches</h2>\n<p>Chaque manche normale terminée rapporte 1 point de progression. Les manches spéciales ne rapportent aucun point. Les points sont propres au défi et distincts de la monnaie du jeu.</p>\n<ul>\n<li><p>Mode de munition (Ammo Mod) : 1 point.</p></li>\n<li><p>Elemental Pop : 7 points.</p></li>\n<li><p>Amélioration de rareté de l’arme d’un niveau : 10 points.</p></li>\n</ul>\n<p>Calcul : points disponibles = manches terminées − manches spéciales terminées − dépenses. Exemple : 20 manches terminées dont 2 spéciales, puis achat d’Elemental Pop et d’un Ammo Mod : 20 − 2 − 7 − 1 = 10 points disponibles.</p>\n<h2>8. Boss, élites et améliorations</h2>\n<h3>Standard / Survival</h3>\n<p>Pour chaque boss éliminé, le joueur ayant infligé le plus de dégâts reçoit une récompense personnelle. Il choisit entre une amélioration Pack-a-Punch d’un niveau OU une amélioration de rareté d’un niveau. La récompense peut être conservée et utilisée à n’importe quel moment de la partie.</p>\n<h3>Cursed / Cursed Survival</h3>\n<p>Les points de vie des boss n’étant pas visibles, si un joueur élimine seul le boss, lui seul reçoit la récompense. Si plusieurs joueurs collaborent à son élimination, tous les participants concernés peuvent recevoir chacun une récompense : un niveau Pack-a-Punch OU un niveau de rareté.</p>\n<p>Les récompenses de boss et les points de progression constituent deux ressources distinctes. Une récompense de boss ne permet pas de réaliser les deux améliorations à la fois.</p>\n<p><b>À confirmer :</b> quels boss et élites donnent droit à une récompense.</p>\n<h2>9. Atouts</h2>\n<ul>\n<li><p>Maximum quatre atouts achetés par joueur, plus Elemental Pop comme cinquième atout spécial contre 7 points de progression.</p></li>\n<li><p>Aucun atout gratuit au début de la partie.</p></li>\n<li><p>Les atouts obtenus par des récompenses aléatoires ou des mécaniques du jeu ne comptent pas dans la limite des achats.</p></li>\n<li><p>Les bonus aléatoires (Nuke, Double Points, Insta-Kill, etc.) restent autorisés.</p></li>\n</ul>\n<h2>10. Armure et sacoches</h2>\n<ul>\n<li><p>Tier 2 — deux plaques : achat autorisé à partir de la manche 11.</p></li>\n<li><p>Tier 3 — trois plaques : achat autorisé à partir de la manche 21.</p></li>\n<li><p>Sacoche dorée : à partir de la manche 41, uniquement en mode Malédiction.</p></li>\n</ul>\n<p>Ces seuils autorisent l’achat ; ils ne donnent pas gratuitement l’armure. Les coûts et conditions du jeu restent applicables.</p>\n<h2>11. Médailles et preuves</h2>\n<ul>\n<li><p>Bronze : manche 20.</p></li>\n<li><p>Argent : manche 40.</p></li>\n<li><p>Or : manche 60.</p></li>\n<li><p>Platine : manche 80.</p></li>\n</ul>\n<p>Pour faire valider une médaille, fournir une preuve vidéo associée au tirage original, montrant la manche atteinte, les équipements utilisés et les armes possédées. Le joueur doit montrer qu’il ne possède que l’arme autorisée et son arme de corps à corps, ou uniquement l’arme imposée lorsque le dépôt de l’autre arme est possible.</p>\n<p>Le seuil peut être détecté automatiquement, mais la validation officielle de la médaille nécessite une vérification par l’administrateur. Une preuve partielle ne garantit pas à elle seule le respect des règles durant toute la partie.</p>\n<h2>12. Interdictions et esprit du défi</h2>\n<ul>\n<li><p>Ne pas utiliser de killstreaks.</p></li>\n<li><p>Ne pas modifier ou relancer volontairement un tirage.</p></li>\n<li><p>Ne pas utiliser une autre arme principale que celle imposée.</p></li>\n<li><p>Ne pas utiliser le corps à corps comme stratégie principale sauf si cette arme est celle imposée et autorisée par le jeu.</p></li>\n<li><p>Ne pas contourner les règles pour obtenir un avantage.</p></li>\n</ul>\n<p>Le défi encourage l’adaptation, la découverte d’armes inhabituelles, la gestion des ressources et la coopération ou la rivalité dans le respect des autres joueurs.</p>\n<h2>13. Paternité</h2>\n<p>Défi Zombie — Concept et règles conçus par Alban Viron et Amaury. Créditer les auteurs lors de toute utilisation, adaptation, présentation ou diffusion publique du défi.</p>\n";
+let tab='Tirage',msg='',qui=0,absents=new Set(),part=new Set();
+const joueur=nom=>({nom,pts:0,dep:[],boss:0,pap:0,rar:0,at:0,gr:0});
+if(!st.j||!st.j.length){st.j=[joueur('Joueur 1')];st.h=[]}
+const fr=v=>(v/12).toLocaleString('fr-FR',{maximumFractionDigits:2});
+const nums=(k)=>list(st.data[k]).map((x,i)=>Math.max(0,parseInt(x)||0));
+const solde=j=>j.pts-j.dep.reduce((a,b)=>a+b.c,0);
+const niv=(j,k)=>j[k]+j.dep.filter(x=>x.k==k).length;
+const ouvert=j=>niv(j,'pap')<3&&(!st.defi?.hard||st.n+1>=15*(niv(j,'pap')+1));
+const memo=()=>{st.h=[...(st.h||[]),JSON.stringify({n:st.n,sp:st.sp,j:st.j})].slice(-60)};
+function points(){
+ if(!st.defi)return'<p>Lance d’abord un défi depuis l’onglet Tirage.</p>';
+ const hard=st.defi.hard,cur=st.n+1;qui=Math.min(qui,st.j.length-1);
+ const j=st.j[qui],px=nums('prix'),g=nums('gains'),off=c=>c?'':'disabled style="opacity:.4"';
+ const coches=(set,attr,inv)=>st.j.map((x,i)=>`<label><input type="checkbox" data-${attr}="${i}" ${set.has(i)!=inv?'checked':''}>${esc(x.nom)}</label>`).join('');
+ const armure=cur>=41&&st.defi.cursed?'Sacoche dorée':cur>=21?'Tier 3':cur>=11?'Tier 2':'aucune amélioration';
+ const med=cur>=80?'Platine':cur>=60?'Or':cur>=40?'Argent':cur>=20?'Bronze':'aucun';
+ return `<h2>Manche ${cur}${hard?' · Difficile':''}</h2><p>Armure autorisée : ${armure}<br>Palier de médaille : ${med}</p>
+ ${hard?'<p><b>En vie pendant cette manche</b> (décoche les morts) :</p>'+coches(absents,'abs',true):''}
+ <div class="row"><button data-a="norm">Manche normale terminée</button><button data-a="spec">Manche spéciale terminée</button></div>
+ <h2>Ennemi tué</h2>${hard?'<p>Coche ceux qui ont participé (points partagés) :</p>'+coches(part,'part',false):'<p>Les points vont à toute l’équipe.</p>'}
+ <div class="row" style="flex-direction:column">${(()=>{const jeu=Object.keys(G).find(k=>G[k]==st.defi.r[0][1])||'bo7',noms=String(st.data['enn_'+jeu]||'').split('\n');return [['Élite',noms[0]],['Mini-boss',noms[1]],['Rouge','élite ou mini-boss rouge']].map(([t,n],i)=>`<button data-kill="${g[i]||0}">${t} +${g[i]||0} (${esc(n||'')})</button>`).join('')})()}</div>
+ <p>Boss unique (ne revient pas) : 0 point.</p>
+ <h2>Joueurs</h2><div class="row">${st.j.map((x,i)=>`<button class="${i==qui?'on':''}" data-qui="${i}">${esc(x.nom)} : ${fr(solde(x))}</button>`).join('')}</div>
+ <p><b>${esc(j.nom)}</b> : ${fr(solde(j))} point(s)<br>Pack-a-Punch ${niv(j,'pap')}/3 · Rareté +${niv(j,'rar')} · Elemental Pop ${j.dep.some(x=>x.k=='pop')?'oui':'non'}</p>
+ <div class="row">${[['mun','Munition'],['pop','Elemental Pop'],['rar','Rareté'],['pap','Pack-a-Punch']].map(([k,t],i)=>`<button data-buy="${k}" ${off(solde(j)>=12*(px[i]||0)&&(k!='pap'||ouvert(j)))}>${t} : ${px[i]||0}</button>`).join('')}</div>
+ ${hard&&niv(j,'pap')<3&&!ouvert(j)?`<p>Prochain Pack-a-Punch à la manche ${15*(niv(j,'pap')+1)}.</p>`:''}
+ <p>Récompenses de boss en réserve : ${j.boss}</p><div class="row"><button data-c="boss:1">+1 boss</button><button data-use="pap" ${off(j.boss&&ouvert(j))}>Utiliser en Pack-a-Punch</button><button data-use="rar" ${off(j.boss)}>Utiliser en rareté</button></div>
+ <p>Atouts achetés : ${j.at}/4 · gratuits : ${j.gr}</p><div class="row"><button data-c="at:1">+1 acheté</button><button data-c="at:-1">−1 acheté</button><button data-c="gr:1">+1 gratuit</button><button data-c="gr:-1">−1 gratuit</button></div>
+ <button class="go" data-a="undo">Annuler la dernière action</button>`;
+}
+function tirer(){
+ const o=st.opt,noms=list(st.noms||'').slice(0,4);
+ if(st.hard&&!noms.length)return msg='Mode difficile : entre le nom de tous les participants.';
+ const modesDe=g=>g=='bo7'?Object.keys(MODES).filter(m=>st.modes[m]&&list(st.data[m]).length):st.modes.std&&list(st.data[g+'_std']).length?['std']:[];
+ const jeux=Object.keys(G).filter(g=>st.games[g]&&modesDe(g).length);
+ if(!jeux.length)return msg='Coche au moins un jeu et un mode compatible (Black Ops 6 et Cold War : Standard).';
+ const g=pick(jeux),d=g=='bo7'?st.data:Object.fromEntries(K.map(k=>[k,st.data[g+'_'+k]]));
+ const m=pick(modesDe(g)),cursed=m.startsWith('cur'),r=[['Jeu',G[g]],['Mode',MODES[m]],['Carte',pick(list(d[m]))]];
+ const cats=d.armes.split('\n').map(l=>{const i=l.indexOf(':');return[l.slice(0,i).trim(),list(l.slice(i+1))]}).filter(c=>c[0]&&c[1].length);
+ if(o.arme){
+  if(cursed)r.push(['Arme principale','Premier résultat de la boîte mystère']);
+  else{if(!cats.length)return msg='Ajoute au moins une arme (format « Catégorie: arme, arme »).';
+   const c=pick(cats);r.push(['Arme principale',pick(c[1])+' ('+c[0]+')'])}
+ }
+ for(const k of ['tac','let','amel','gum','mun'])if(o[k]&&d[k]!==undefined){
+  const a=[...new Set(list(d[k]))],n=k=='gum'?5:1;
+  if(a.length<n)return msg='Il faut au moins '+n+' élément(s) dans « '+LAB[k]+' ».';
+  r.push([TIR[k],some(a,n).join(', ')])}
+ if(cursed&&o.rel){
+  const a=[...new Set(list(d.rel))];if(!a.length)return msg='Ajoute au moins une relique, ou décoche les reliques.';
+  const max=Math.max(1,Math.min(a.length,parseInt(d.max)||a.length)),x=some(a,1+rnd(max));
+  r.push(['Reliques ('+x.length+')',x.join(', ')])}
+ st.defi={r,cursed,hard:!!st.hard};st.j=(noms.length?noms:['Joueur 1']).map(joueur);st.h=[];qui=0;absents.clear();part.clear();st.n=0;st.sp=0;st.dep=[];st.boss=st.pap=st.rar=st.atouts=st.gratuits=0;msg='';
+}
+function render(){
+ document.querySelector('nav').innerHTML=['Tirage','Points','Règles','Admin'].map(t=>`<button class="${t==tab?'on':''}" data-t="${t}">${t}</button>`).join('');
+ let h=msg?`<p role="alert" style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#24282a;border:1px solid #8dff6a;padding:12px;margin:0;pointer-events:none"><b>${esc(msg)}</b></p>`:'';
+ const box=(g,k,t)=>`<label><input type="checkbox" data-g="${g}" data-k="${k}" ${st[g][k]?'checked':''}>${t}</label>`;
+ if(tab=='Tirage'){
+  if(st.defi)h+=`<dl>${st.defi.r.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl><p>Défi définitif : aucun élément ne se relance.</p><div class="row"><button data-a="copy">Copier le défi</button><button data-a="stop">Abandonner ou terminer</button></div>`;
+  else h+='<h2>Jeux possibles</h2>'+Object.keys(G).map(k=>box('games',k,G[k])).join('')+'<h2>Modes possibles</h2><p>Black Ops 6 et Cold War : Standard uniquement.</p>'+Object.keys(MODES).map(k=>box('modes',k,MODES[k])).join('')+'<h2>Tirer au hasard</h2>'+Object.keys(TIR).map(k=>box('opt',k,TIR[k])).join('')+`<h2>Équipe</h2><p>Noms des joueurs, séparés par des virgules (4 maximum)</p><input data-x="noms" value="${esc(st.noms||'')}" style="width:100%;padding:9px;font:inherit"><label><input type="checkbox" data-x="hard" ${st.hard?'checked':''}>Mode difficile (points individuels, Pack-a-Punch aux manches 15, 30, 45)</label><button class="go" data-a="go">Lancer le défi</button>`;
+ }
+ if(tab=='Points')h+=points();
+ if(tab=='Règles')h+=(st.defi?`<p><b>Défi en cours :</b> ${esc(st.defi.r[0][1])}, ${esc(st.defi.r[1][1])}</p>`:'')+REGLES;
+ if(tab=='Admin')h+='<p>Sépare les noms par des virgules. Ajoute, renomme ou efface, puis enregistre.</p>'+Object.keys(LAB).map(k=>`<p>${LAB[k]}</p><textarea id="d_${k}" rows="${k.endsWith('armes')?10:k=='max'?1:3}">${esc(st.data[k])}</textarea>`).join('')+'<button class="go" data-a="saveData">Enregistrer les listes</button><h2>Sauvegarde</h2><p>Copie ce texte pour sauvegarder tes listes ou les envoyer à un ami. Pour importer, colle un texte ici.</p><textarea id="json" rows="3">'+esc(JSON.stringify(st.data))+'</textarea><div class="row"><button data-a="imp">Importer</button><button data-a="reset">Listes d’origine</button></div>';
+ document.getElementById('view').innerHTML=h;
+}
+let armed='';
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const {t,a,c,kill,buy,use}=b.dataset,sel=b.dataset.qui;
+ if(a=='stop'||a=='reset'){if(armed!=a){armed=a;b.textContent='Toucher encore pour confirmer';return}}
+ armed='';msg='';
+ if(t)tab=t;
+ const j=st.j[qui];
+ if(sel!==undefined)qui=+sel;
+ if(a=='norm'||a=='spec'){memo();st.n++;if(a=='norm')st.j.forEach((x,i)=>{if(!st.defi.hard||!absents.has(i))x.pts+=12});else st.sp++;absents.clear()}
+ if(kill!==undefined){const qs=st.defi.hard?st.j.filter((x,i)=>part.has(i)):st.j;
+  if(!qs.length)msg='Coche au moins un participant.';
+  else{memo();const v=st.defi.hard?12*kill/qs.length:12*kill;qs.forEach(x=>x.pts+=v);part.clear();msg='Points ajoutés.'}}
+ if(buy){const i=['mun','pop','rar','pap'].indexOf(buy),cout=12*(nums('prix')[i]||0);if(solde(j)>=cout&&(buy!='pap'||ouvert(j))){memo();j.dep.push({k:buy,c:cout})}}
+ if(use&&j.boss&&(use!='pap'||ouvert(j))){memo();j.boss--;j[use]++}
+ if(c){const [k,v]=c.split(':');memo();j[k]=Math.max(0,j[k]+ +v);if(k=='at')j.at=Math.min(4,j.at)}
+ if(a=='go')tirer();
+ if(a=='stop')st.defi=null;
+ if(a=='undo'&&st.h?.length)Object.assign(st,JSON.parse(st.h.pop()));
+ if(a=='copy'){const x=st.defi.r.map(y=>y.join(' : ')).join('\n');navigator.clipboard?.writeText(x).then(()=>b.textContent='Défi copié',()=>b.textContent='Copie impossible, fais une capture')||(b.textContent='Fais une capture');return}
+ if(a=='saveData'){for(const k in LAB)st.data[k]=document.getElementById('d_'+k).value;msg='Listes enregistrées sur cet appareil.'}
+ if(a=='imp'){try{const j=JSON.parse(document.getElementById('json').value);for(const k in BASE)if(typeof j[k]=='string')st.data[k]=j[k];msg='Listes importées.'}catch(x){msg='Texte non reconnu : colle la sauvegarde complète.'}}
+ if(a=='reset'){st.data={...BASE};msg='Listes d’origine restaurées.'}
+ save();render();
+ if(t||a=='go')scrollTo(0,0);
+});
+document.addEventListener('change',e=>{
+ const {g,k,n,x,abs,part:pt}=e.target.dataset,v=e.target.checked;
+ if(abs!==undefined){v?absents.delete(+abs):absents.add(+abs);return}
+ if(pt!==undefined){v?part.add(+pt):part.delete(+pt);return}
+ if(x){st[x]=x=='hard'?v:e.target.value;save();return}
+ if(g)st[g][k]=e.target.checked?1:0;
+ else if(n)st[n]=Math.max(0,parseInt(e.target.value)||0);
+ else return;
+ save();if(n)render();
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
